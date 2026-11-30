@@ -1331,12 +1331,12 @@
             <div>
               <div class="card-top">
                 <span class="card-label"><span class="sq-icon" style="width:24px;height:24px;min-width:24px;font-size:0.72rem;">WEB</span> WEB Y AUTOMATIZACIÓN</span>
-                <button type="button" class="arrow-circle" data-modal-tag="WEB Y AUTOMATIZACIÓN" data-modal-title="Aplicaciones y procesos a medida" data-modal-body="Construcción de sitios, portafolios, paneles web funcionales y rutinas automatizadas que ahorran tiempo y eliminan errores repetitivos.">→</button>
+                <button type="button" class="arrow-circle" data-modal-tag="WEB Y AUTOMATIZACIÓN" data-modal-title="Aplicaciones y procesos a medida" data-modal-body="Construcción de sitios, portafolios, paneles web funcionales y rutinas automatizadas que ahorran tiempo y reducen fricción.">→</button>
               </div>
               <div class="project-info">
                 <h3>Aplicaciones y procesos a medida</h3>
                 <p>Soluciones web funcionales y rutinas automatizadas que ahorran tiempo y reducen fricción.</p>
-                <button type="button" class="card-link-inline" data-modal-tag="WEB Y AUTOMATIZACIÓN" data-modal-title="Aplicaciones y procesos a medida" data-modal-body="Construcción de sitios, portafolios, paneles web funcionales y rutinas automatizadas que ahorran tiempo y eliminan errores repetitivos.">Ver detalle →</button>
+                <button type="button" class="card-link-inline" data-modal-tag="WEB Y AUTOMATIZACIÓN" data-modal-title="Aplicaciones y procesos a medida" data-modal-body="Construcción de sitios, portafolios, paneles web funcionales y rutinas automatizadas que ahorran tiempo y reducen fricción.">Ver detalle →</button>
               </div>
             </div>
             <div class="project-preview">
@@ -2109,17 +2109,31 @@
     const panels = document.querySelectorAll(".view-panel");
 
     window.switchView = function(viewName) {
+      const targetPanel = document.getElementById("view-" + viewName);
       panels.forEach((panel) => {
-        panel.classList.toggle("active", panel.id === "view-" + viewName);
+        panel.classList.toggle("active", panel === targetPanel);
       });
+      if (targetPanel) {
+        targetPanel.querySelectorAll("section").forEach((sec) => {
+          sec.style.display = "";
+        });
+      }
       navButtons.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.view === viewName);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.__currentLang && typeof applyFullLang === "function") {
+        applyFullLang(window.__currentLang);
+      }
     };
 
     document.querySelectorAll("[data-view]").forEach((el) => {
-      el.addEventListener("click", () => switchView(el.dataset.view));
+      el.addEventListener("click", (e) => {
+        const view = el.dataset.view;
+        if (!view) return;
+        if (el.tagName === "A") e.preventDefault();
+        window.switchView(view);
+      });
     });
 
     const themeBtn = document.getElementById("themeBtn");
@@ -2586,47 +2600,6 @@
       }
       return null;
     }
-
-    const isolatedSections = ["sobre-mi", "proyectos", "recursos", "bitacora"];
-    function activateIsolatedSection(sectionId) {
-      const heroEl = document.querySelector("#view-inicio .hero");
-      const allSecs = isolatedSections
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
-
-      if (heroEl) heroEl.style.display = "none";
-      allSecs.forEach((sec) => {
-        sec.style.display = sec.id === sectionId ? "" : "none";
-      });
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-
-    function restoreHomeTimeline() {
-      const heroEl = document.querySelector("#view-inicio .hero");
-      const allSecs = isolatedSections
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
-
-      if (heroEl) heroEl.style.display = "";
-      allSecs.forEach((sec) => {
-        sec.style.display = "";
-      });
-    }
-
-    const baseSwitchView = window.switchView;
-    window.switchView = function(viewName) {
-      if (isolatedSections.includes(viewName)) {
-        if (typeof baseSwitchView === "function") baseSwitchView("inicio");
-        activateIsolatedSection(viewName);
-        document.querySelectorAll(".nav-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.view === viewName);
-        });
-        return;
-      }
-      restoreHomeTimeline();
-      if (typeof baseSwitchView === "function") baseSwitchView(viewName);
-      if (window.__currentLang && typeof applyFullLang === "function") applyFullLang(window.__currentLang);
-    };
 
     function applyFullLang(lang) {
       if (typeof collectTextNodes === "function") collectTextNodes();
