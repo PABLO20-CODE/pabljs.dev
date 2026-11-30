@@ -38,7 +38,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
 
     body {
       background: var(--bg);
@@ -46,6 +46,7 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       line-height: 1.6;
       transition: background 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -77,6 +78,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 18px;
+      flex-wrap: wrap;
     }
 
     body.light .nav { background: rgba(255, 255, 255, 0.92); }
@@ -97,6 +99,7 @@
       align-items: center;
       gap: 6px;
       font-size: 0.92rem;
+      flex-wrap: wrap;
     }
 
     .nav-btn {
@@ -122,7 +125,7 @@
       font-weight: 600;
     }
 
-    .nav-controls { display: flex; align-items: center; gap: 8px; }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .pill-btn {
       background: var(--surface);
@@ -175,15 +178,15 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.5rem, 5.2vw, 4.2rem);
-      line-height: 1.04;
+      font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+      line-height: 1.06;
       letter-spacing: -0.03em;
       margin-bottom: 18px;
     }
 
     .hero-subtitle {
       color: var(--muted);
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       max-width: 580px;
       margin-bottom: 28px;
     }
@@ -245,8 +248,8 @@
     .orbit-stage {
       position: relative;
       width: 100%;
-      max-width: 390px;
-      height: 390px;
+      max-width: 420px;
+      height: 420px;
       margin: 0 auto;
       display: grid;
       place-items: center;
@@ -254,23 +257,32 @@
 
     .orbit-outer {
       position: absolute;
-      width: 340px;
-      height: 340px;
+      width: 416px;
+      height: 416px;
       border-radius: 50%;
-      border: 1px dashed var(--border-strong);
+      border: 1px dashed rgba(200, 243, 93, 0.55);
+      z-index: 2;
+      pointer-events: none;
+      animation: orbitSpinCW 36s linear infinite;
+      will-change: transform;
     }
 
     .orbit-inner {
       position: absolute;
-      width: 245px;
-      height: 245px;
+      width: 372px;
+      height: 372px;
       border-radius: 50%;
-      border: 1px dashed var(--accent-soft);
+      border: 1px dashed rgba(168, 85, 247, 0.65);
+      z-index: 1;
+      pointer-events: none;
+      animation: orbitSpinCCW 24s linear infinite;
+      will-change: transform;
     }
 
     .avatar-core {
-      width: 156px;
-      height: 156px;
+      position: relative;
+      width: 340px;
+      height: 340px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #241e38, #12101a);
       border: 2px solid var(--border-strong);
@@ -279,35 +291,64 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      z-index: 2;
+      z-index: 4;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
       color: #f5f4f8;
+      overflow: hidden;
+      padding: 0;
     }
 
-    .avatar-core strong { font-size: 2rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
-    .avatar-core span { font-size: 0.72rem; color: #c8f35d; margin-top: 6px; font-weight: 700; letter-spacing: 0.06em; }
+    .avatar-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
 
     .float-badge {
       position: absolute;
       background: var(--surface);
-      border: 1px solid var(--border-strong);
+      border: 1px solid #c8f35d;
       border-radius: 14px;
       padding: 8px 12px;
       font-size: 0.78rem;
       font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      z-index: 3;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 5;
       white-space: nowrap;
+      animation: badgeFloat 5.2s ease-in-out infinite;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
     }
 
     .float-badge small { display: block; font-weight: 400; font-size: 0.7rem; color: var(--muted); }
 
-    .fb-top-left { top: 22px; left: 10px; }
-    .fb-top-right { top: 26px; right: 6px; }
-    .fb-mid-left { left: -6px; top: 170px; }
-    .fb-mid-right { right: -6px; top: 175px; }
-    .fb-bot-left { bottom: 26px; left: 18px; }
-    .fb-bot-right { bottom: 22px; right: 16px; }
+    .fb-top-left  { top: -14px; left: -46px; animation-delay: 0s; }
+    .fb-top-right { top: -12px; right: -56px; animation-delay: -1.1s; }
+    .fb-mid-left  { left: -94px; top: 160px; animation-delay: -2.2s; }
+    .fb-mid-right { right: -104px; top: 162px; animation-delay: -0.7s; }
+    .fb-bot-left  { bottom: -14px; left: -40px; animation-delay: -1.8s; }
+    .fb-bot-right { bottom: -14px; right: -58px; animation-delay: -2.9s; }
+
+    .orbit-stage:hover .float-badge {
+      animation-play-state: paused;
+      border-color: var(--accent, #c8f35d);
+    }
+
+    @keyframes orbitSpinCW {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes orbitSpinCCW {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    @keyframes badgeFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      33%      { transform: translate3d(4px, -7px, 0); }
+      66%      { transform: translate3d(-4px, 5px, 0); }
+    }
 
     /* Marquesina continua Mi stack */
     .stack-strip {
@@ -322,6 +363,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -372,7 +415,7 @@
       margin-bottom: 30px;
     }
 
-    .section-head h2 { font-size: clamp(1.9rem, 3.5vw, 2.6rem); letter-spacing: -0.025em; }
+    .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); letter-spacing: -0.025em; }
     .section-head p { color: var(--muted); font-size: 0.98rem; }
 
     /* Sobre mí */
@@ -431,6 +474,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
@@ -439,7 +483,7 @@
 
     .editor-dots { display: flex; gap: 6px; }
     .editor-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
-    .editor-tabs { display: flex; gap: 6px; }
+    .editor-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .tab-btn {
       background: var(--bg);
@@ -538,6 +582,7 @@
     .arrow-circle {
       width: 36px;
       height: 36px;
+      min-width: 36px;
       border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--bg);
@@ -585,6 +630,8 @@
     .preview-bar {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 0.76rem;
       color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -602,7 +649,7 @@
       color: var(--muted);
     }
 
-    /* Cuadrícula Recursos gratuitos / Herramientas (2 columnas x 4 filas) */
+    /* Cuadrícula Recursos gratuitos / Herramientas */
     .resources-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -632,10 +679,10 @@
     }
 
     .resource-left { display: flex; align-items: center; gap: 14px; }
-    .resource-title { font-size: 0.96rem; font-weight: 600; }
+    .resource-title { font-size: 0.96rem; font-weight: 600; display: block; }
     .resource-sub { display: block; font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
-    /* Sección Bitácora técnica (tarjeta destacada + lista derecha) */
+    /* Sección Bitácora técnica */
     .blog-layout {
       display: grid;
       grid-template-columns: 0.9fr 1.1fr;
@@ -692,13 +739,13 @@
     .cv-item { padding: 13px 0; border-bottom: 1px solid var(--border); }
     .cv-item:last-child { border-bottom: none; }
     .cv-item strong { display: block; font-size: 1rem; }
-    .cv-item span { color: var(--muted); font-size: 0.9rem; }
+    .cv-item span { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
 
-    /* Botón flotante inferior derecho (Ask AI sobre pabljs.dev) */
+    /* Botón flotante inferior derecho */
     .ask-widget {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
+      right: 16px;
+      bottom: 16px;
       z-index: 80;
     }
 
@@ -707,8 +754,8 @@
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: 999px;
-      padding: 11px 18px;
-      font-size: 0.88rem;
+      padding: 10px 16px;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
@@ -724,7 +771,7 @@
       right: 0;
       bottom: 54px;
       width: 330px;
-      max-width: calc(100vw - 40px);
+      max-width: calc(100vw - 32px);
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 20px;
@@ -840,19 +887,21 @@
       font: inherit;
       cursor: pointer;
       text-align: left;
+      overflow-wrap: anywhere;
     }
 
     .footer-col button:hover,
     .footer-col a:hover { color: var(--accent); }
 
     .watermark {
-      font-size: clamp(3.2rem, 11vw, 7.6rem);
+      font-size: clamp(2.6rem, 10vw, 7.6rem);
       font-weight: 900;
       letter-spacing: -0.04em;
       line-height: 0.95;
       color: rgba(255, 255, 255, 0.04);
       user-select: none;
       margin-bottom: 24px;
+      overflow: hidden;
     }
 
     body.light .watermark { color: rgba(17, 15, 26, 0.05); }
@@ -869,7 +918,22 @@
       color: var(--muted);
     }
 
+    /* Adaptación tablet y móvil */
     @media (max-width: 920px) {
+      header { padding: 0 12px; top: 10px; }
+      .nav { padding: 10px 14px; gap: 10px; }
+      .nav-links {
+        width: 100%;
+        order: 3;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 4px;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-btn { white-space: nowrap; flex-shrink: 0; padding: 6px 12px; font-size: 0.84rem; }
+
       .hero,
       .about-grid,
       .projects-grid,
@@ -878,125 +942,69 @@
       .cv-grid,
       .footer-grid {
         grid-template-columns: 1fr;
+        gap: 24px;
       }
 
-      .orbit-stage { max-width: 320px; height: 320px; }
-      .orbit-outer { width: 280px; height: 280px; }
-      .orbit-inner { width: 205px; height: 205px; }
-    }
+      .hero { padding: 36px 0 28px !important; }
 
-    /* Movimiento orbital de anillos y etiquetas */
-    @keyframes orbitSpinCW {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-    @keyframes orbitSpinCCW {
-      from { transform: rotate(360deg); }
-      to   { transform: rotate(0deg); }
-    }
-    @keyframes badgeFloat {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      33%      { transform: translate3d(4px, -7px, 0); }
-      66%      { transform: translate3d(-4px, 5px, 0); }
-    }
-    .orbit-outer {
-      animation: orbitSpinCW 36s linear infinite;
-      will-change: transform;
-    }
-    .orbit-inner {
-      animation: orbitSpinCCW 24s linear infinite;
-      will-change: transform;
-    }
-    .orbit-stage .float-badge {
-      animation: badgeFloat 5.2s ease-in-out infinite;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-      will-change: transform;
-    }
-    .orbit-stage .fb-top-left  { animation-delay: 0s; }
-    .orbit-stage .fb-top-right { animation-delay: -1.1s; }
-    .orbit-stage .fb-mid-left  { animation-delay: -2.2s; }
-    .orbit-stage .fb-mid-right { animation-delay: -0.7s; }
-    .orbit-stage .fb-bot-left  { animation-delay: -1.8s; }
-    .orbit-stage .fb-bot-right { animation-delay: -2.9s; }
-    .orbit-stage:hover .float-badge {
-      animation-play-state: paused;
-      border-color: var(--accent, #c8f35d);
-    }
-    @media (prefers-reduced-motion: reduce) {
-    }
-
-    /* Retrato ajustado hasta la segunda órbita (.orbit-outer: 340px / 280px móvil) */
-    .avatar-core {
-    }
-    .orbit-outer {
-      pointer-events: none;
-    }
-    .orbit-stage .float-badge {
-    }
-
-    @media (max-width: 920px) {
-      .avatar-core {
+      .orbit-stage {
+        max-width: 340px;
+        height: 340px;
+        margin: 12px auto;
       }
-    }
-
-    /* Ajuste fino: encuadre del retrato a la 2da órbita, anillos visibles y badges separados */
-    .orbit-stage .orbit-inner {
-      width: 372px;
-      height: 372px;
-      z-index: 1;
-      border: 1px dashed rgba(168, 85, 247, 0.65);
-      pointer-events: none;
-    }
-    .orbit-stage .orbit-outer {
-      width: 416px;
-      height: 416px;
-      z-index: 2;
-      border: 1px dashed rgba(200, 243, 93, 0.55);
-      pointer-events: none;
-    }
-    .orbit-stage .avatar-core {
-      position: relative;
-      width: 340px;
-      height: 340px;
-      z-index: 4;
-    }
-    .orbit-stage .avatar-core img {
-      object-fit: cover;
-      object-position: center 22%;
-    }
-    .orbit-stage .float-badge {
-      z-index: 5;
-      border: 1px solid #c8f35d;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-    }
-    .orbit-stage .fb-top-left  { top: -14px; left: -46px; }
-    .orbit-stage .fb-top-right { top: -12px; right: -56px; }
-    .orbit-stage .fb-mid-left  { left: -94px; top: 160px; }
-    .orbit-stage .fb-mid-right { right: -104px; top: 162px; }
-    .orbit-stage .fb-bot-left  { bottom: -14px; left: -40px; }
-    .orbit-stage .fb-bot-right { bottom: -14px; right: -58px; }
-
-    @media (max-width: 920px) {
       .orbit-stage .avatar-core {
-        width: 280px;
-        height: 280px;
+        width: 240px;
+        height: 240px;
       }
       .orbit-stage .orbit-inner {
-        width: 306px;
-        height: 306px;
+        width: 274px;
+        height: 274px;
       }
       .orbit-stage .orbit-outer {
-        width: 338px;
-        height: 338px;
+        width: 312px;
+        height: 312px;
       }
-      .orbit-stage .fb-top-left  { top: -10px; left: -18px; }
-      .orbit-stage .fb-top-right { top: -8px; right: -22px; }
-      .orbit-stage .fb-mid-left  { left: -38px; top: 128px; }
-      .orbit-stage .fb-mid-right { right: -42px; top: 130px; }
-      .orbit-stage .fb-bot-left  { bottom: -10px; left: -16px; }
-      .orbit-stage .fb-bot-right { bottom: -10px; right: -22px; }
+
+      .orbit-stage .float-badge {
+        padding: 6px 9px;
+        font-size: 0.7rem;
+        border-radius: 11px;
+      }
+      .orbit-stage .float-badge small { font-size: 0.62rem; }
+      .orbit-stage .fb-top-left  { top: 4px; left: 2px; }
+      .orbit-stage .fb-top-right { top: 4px; right: 2px; }
+      .orbit-stage .fb-mid-left  { left: -4px; top: 142px; }
+      .orbit-stage .fb-mid-right { right: -4px; top: 142px; }
+      .orbit-stage .fb-bot-left  { bottom: 4px; left: 4px; }
+      .orbit-stage .fb-bot-right { bottom: 4px; right: 4px; }
     }
-      .luxo-photo-stage {
+
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .btn-primary,
+      .hero-actions .btn-secondary { justify-content: center; width: 100%; }
+      .project-card, .cv-box, .blog-featured, .editor-card, .modal-box { padding: 18px; }
+      .project-card { padding-bottom: 0; }
+      .orbit-stage { max-width: 310px; height: 320px; }
+      .orbit-stage .avatar-core { width: 205px; height: 205px; }
+      .orbit-stage .orbit-inner { width: 238px; height: 238px; }
+      .orbit-stage .orbit-outer { width: 272px; height: 272px; }
+      .orbit-stage .fb-mid-left  { left: -6px; top: 126px; }
+      .orbit-stage .fb-mid-right { right: -6px; top: 126px; }
+      .ask-trigger { padding: 9px 13px; font-size: 0.78rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbit-outer,
+      .orbit-inner,
+      .orbit-stage .float-badge,
+      .marquee-track {
+        animation: none !important;
+      }
+    }
+
+    .luxo-photo-stage {
       width: 100%;
       max-width: 380px;
       height: 240px;
@@ -1014,20 +1022,21 @@
   </style>
   <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 
-<style id="exclusive-view-fit">
-  .view-panel.active {
-    min-height: calc(100vh - 96px);
-    box-sizing: border-box;
-  }
-  .view-panel section {
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
-  }
-  .hero {
-    padding-top: 20px !important;
-    padding-bottom: 18px !important;
-  }
-</style>
+  <style id="exclusive-view-fit">
+    .view-panel.active {
+      min-height: calc(100vh - 96px);
+      box-sizing: border-box;
+    }
+    .view-panel section {
+      padding-top: 24px !important;
+      padding-bottom: 24px !important;
+    }
+    .hero {
+      padding-top: 20px !important;
+      padding-bottom: 18px !important;
+    }
+  </style>
+
   <style id="tsibko-global-maya-stone-bg">
     html {
       background-color: #070a0e;
@@ -1043,6 +1052,7 @@
       background-attachment: fixed, fixed, fixed !important;
     }
   </style>
+
   <meta name="description" content="Portafolio oficial de Pablo Canché | TS'ÍIBKO. Arquitectura de software local-first, fotografía aérea y galería Fine Art desde Cansahcab, Yucatán." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TS'ÍIBKO | pabljs.dev" />
@@ -1072,7 +1082,7 @@
         <button type="button" class="nav-btn" data-view="proyectos">Proyectos</button>
         <button type="button" class="nav-btn" data-view="recursos">Recursos</button>
         <button type="button" class="nav-btn" data-view="bitacora">Bitácora</button>
-</div>
+      </div>
 
       <div class="nav-controls">
         <button class="pill-btn" id="themeBtn" type="button" aria-label="Cambiar tema">☾</button>
@@ -1084,7 +1094,7 @@
   </header>
 
   <main class="container">
-    <!-- VISTA PRINCIPAL: INICIO (Completa con todas las secciones como elijs.dev) -->
+    <!-- VISTA PRINCIPAL: INICIO -->
     <div class="view-panel active" id="view-inicio">
       <section class="hero">
         <div>
@@ -1140,8 +1150,8 @@
             <small>Producción visual</small>
           </div>
 
-          <div class="avatar-core" style="overflow:hidden;padding:0;">
-            <img src="assets/avatar-pablo.jpg" alt="Pablo Canché · TS'ÍIBKO" style="width:100%;height:100%;object-fit:cover;display:block;object-position:center;" />
+          <div class="avatar-core">
+            <img src="assets/avatar-pablo.jpg" alt="Pablo Canché · TS'ÍIBKO" />
           </div>
         </div>
       </section>
@@ -1181,18 +1191,6 @@
           </div>
         </div>
       </div>
-
-      <!-- Sección Sobre mí -->
-      </section>
-
-      <!-- Sección Lo que he construido -->
-      </section>
-
-      <!-- Sección Recursos y accesos directos (cuadrícula 2 columnas como elijs.dev) -->
-      </section>
-
-      <!-- Sección Bitácora técnica (como la sección de Blog de elijs.dev) -->
-      </section>
     </div>
 
     <div class="view-panel" id="view-sobre-mi">
@@ -1266,6 +1264,7 @@
             </div>
           </aside>
         </div>
+      </section>
     </div>
 
     <div class="view-panel" id="view-proyectos">
@@ -1380,6 +1379,7 @@
             </div>
           </article>
         </div>
+      </section>
     </div>
 
     <div class="view-panel" id="view-recursos">
@@ -1456,6 +1456,7 @@
             <span>→</span>
           </button>
         </div>
+      </section>
     </div>
 
     <div class="view-panel" id="view-bitacora">
@@ -1502,6 +1503,7 @@
             </button>
           </div>
         </div>
+      </section>
     </div>
 
     <!-- VISTA DEDICADA: CV -->
@@ -1636,10 +1638,7 @@
             </div>
           </article>
         </div>
-
-
-
-              </section>
+      </section>
     </div>
 
     <!-- VISTA DEDICADA: FINE ART -->
@@ -1647,10 +1646,10 @@
       <section style="padding: 64px 0 36px;">
         <div class="section-head">
           <h2>Fine Art · Galería</h2>
-          <p>HOLA, Nuestro jefe PABLO ha diseñado esta Colección visual interactiva. Toca cada carta para revelarla y ábrela en pantalla completa.</p>
+          <p>Colección visual interactiva. Toca cada carta para revelarla y ábrela en pantalla completa.</p>
         </div>
         <div id="fine-art-section" style="margin-top: 0;">
-          <div id="fine-art-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; margin-top: 20px;"></div>
+          <div id="fine-art-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; margin-top: 20px;"></div>
         </div>
         <script id="fine-art-gallery-loader">
           (() => {
@@ -1739,7 +1738,7 @@
                   overflow: hidden;
                   border: 1px solid var(--border-strong, rgba(255,255,255,0.18));
                 }
-                                                .fa-card-back {
+                .fa-card-back {
                   background: #06090d;
                   border: 1px solid rgba(45, 212, 191, 0.35);
                   border-radius: 14px;
@@ -1759,25 +1758,14 @@
                   object-fit: cover;
                   display: block;
                 }
-                .fa-card-overlay-top,
                 .fa-card-overlay-bottom {
                   position: absolute;
                   left: 0;
                   right: 0;
+                  bottom: 0;
                   z-index: 2;
                   text-align: center;
                   pointer-events: none;
-                }
-                .fa-card-overlay-top {
-                  top: 0;
-                  font-size: 0.76rem;
-                  letter-spacing: 0.12em;
-                  color: #f8fafc;
-                  background: linear-gradient(to bottom, rgba(4, 7, 11, 0.82), transparent);
-                  padding: 8px 8px 12px;
-                }
-                .fa-card-overlay-bottom {
-                  bottom: 0;
                   font-size: 0.74rem;
                   color: #f1f5f9;
                   background: linear-gradient(to top, rgba(4, 7, 11, 0.88), transparent);
@@ -1924,15 +1912,11 @@
               const grid = document.getElementById("fine-art-grid");
               if (!grid) return;
               const section = document.getElementById("fine-art-section");
-              const countLabel = section ? section.querySelector(".section-head p") : null;
-              if (countLabel) {
-                countLabel.textContent = `Escoge una de las ${images.length} cartas volteadas para girarla y verla en pantalla completa.`;
-              }
               if (grid.dataset.loaded) return;
               grid.dataset.loaded = "true";
 
-              grid.style.gridTemplateColumns = "repeat(auto-fill, minmax(175px, 1fr))";
-              grid.style.gap = "16px";
+              grid.style.gridTemplateColumns = "repeat(auto-fill, minmax(150px, 1fr))";
+              grid.style.gap = "14px";
 
               let toolbar = document.getElementById("faToolbar");
               if (!toolbar && section) {
@@ -1955,7 +1939,7 @@
                 const flippedCount = grid.querySelectorAll(".fa-card-scene.is-flipped").length;
                 if (!promptEl) return;
                 if (flippedCount === 0) {
-                  promptEl.textContent = `Escoge una de las ${images.length} cartas volteadas para que gire .`;
+                  promptEl.textContent = `Escoge una de las ${images.length} cartas volteadas para que gire.`;
                 } else {
                   promptEl.textContent = `Cartas giradas: ${flippedCount} / ${images.length} · Toca una carta revelada para pantalla completa.`;
                 }
@@ -1972,7 +1956,7 @@
 
                 const back = document.createElement("div");
                 back.className = "fa-card-face fa-card-back";
-                                                back.innerHTML = `
+                back.innerHTML = `
                   <img class="fa-card-back-img" src="assets/card-back-tsibko-core.jpg" alt="Dorso de carta — TS'ÍIBKO" loading="lazy" decoding="async" />
                   <span class="fa-card-overlay-bottom">Toca para girar</span>
                 `;
@@ -2053,7 +2037,7 @@
     </div>
   </main>
 
-  <!-- Botón flotante inferior derecho (estilo Ask AI sobre el sitio) -->
+  <!-- Botón flotante inferior derecho -->
   <div class="ask-widget">
     <div class="ask-popover" id="askPopover">
       <h4><span>✦</span> Consulta rápida · pabljs.dev</h4>
@@ -2081,8 +2065,6 @@
   </div>
 
   <!-- Pie de página completo -->
-</div>
-
   <footer id="contacto">
     <div class="container">
       <div class="footer-grid">
@@ -2120,7 +2102,7 @@
         <a href="#view-inicio">↑ Volver arriba</a>
       </div>
     </div>
-</footer>
+  </footer>
 
   <script>
     const navButtons = document.querySelectorAll(".nav-btn");
@@ -2134,7 +2116,7 @@
         btn.classList.toggle("active", btn.dataset.view === viewName);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    };
 
     document.querySelectorAll("[data-view]").forEach((el) => {
       el.addEventListener("click", () => switchView(el.dataset.view));
@@ -2199,6 +2181,7 @@
         stackSub: "100% te'ela' · TS'ÍIBKO | LÚUM"
       }
     };
+
     function setBadgeText(selector, fallbackText, newText) {
       const el = document.querySelector(selector);
       if (!el) return;
@@ -2219,7 +2202,8 @@
 
       const navBtns = document.querySelectorAll(".nav-links .nav-btn");
       if (navBtns[0]) navBtns[0].textContent = t.navInicio;
-      const portBtn = document.querySelector('.nav-links .nav-btn[data-view="portafolio"]'); if (portBtn) portBtn.textContent = t.navPortafolio;
+      const portBtn = document.querySelector('.nav-links .nav-btn[data-view="portafolio"]');
+      if (portBtn) portBtn.textContent = t.navPortafolio;
 
       const heroTag = document.querySelector(".hero-tag");
       const heroTitle = document.querySelector(".hero h1");
@@ -2365,7 +2349,7 @@
       "Seguridad y Control de Entornos": "Security & Environment Control",
       "Resguardo de información, orden operativo, control de permisos y continuidad de sistemas.": "Information protection, operational order, permission control, and system continuity.",
       "Automatización de Procesos": "Process Automation",
-      "Automated workflows to reduce repetitive tasks and speed up deliveries with accuracy.": "Automated workflows to reduce repetitive tasks and speed up deliveries with accuracy.",
+      "Flujos automatizados para reducir tareas repetitivas y acelerar entregas con precisión.": "Automated workflows to reduce repetitive tasks and speed up deliveries with accuracy.",
       "Producción Audiovisual y Narrativa ARG": "Audiovisual Production & ARG Narrative",
       "Dirección visual, edición en @TSÍÍBKO_KUX y diseño de experiencias interactivas en S I N ▲ P S [ ] S.": "Visual direction, editing on @TSÍÍBKO_KUX, and interactive experience design in S I N ▲ P S [ ] S.",
       "Identidad y canales activos": "Identity & active channels",
@@ -2484,7 +2468,7 @@
       "Sistemas, seguridad, web y visual": "Sistemas, seguridad, web yéetel oochel",
       "Checklist de seguridad y entorno": "Tsolil kanantik seguridad yéetel kúuchil",
       "Criterios básicos de resguardo y control": "Chuun tukulil kanantik yéetel nu'uktik",
-      "Notas sobre arquitectura, automatización, seguridad y narrativa visual.": "Notas sobre arquitectura, automatización, seguridad y narrativa visual.",
+      "Notas sobre arquitectura, automatización, seguridad y narrativa visual.": "Ts'íibo'ob yo'olal tsolik, ts'aik tu juunal, seguridad yéetel tsikbal oochel.",
       "Orden, código limpio y narrativa propia desde Cansahcab": "Tsola'an, jats'uts ts'íib yéetel juunal tsikbal desde Cansahcab",
       "Apuntes prácticos sobre cómo construir sistemas estables, proteger entornos, automatizar flujos y dar intención visual a cada pieza.": "Ts'íibo'ob utia'al u beeta'al sistemas ma' u k'askúuntikuba, u kananta'al kúuchilo'ob, u ts'a'abal tu juunal bin meyaj yéetel u ts'a'abal tukulil ti' cada oochel.",
       "Cómo estructurar un proyecto para que no se rompa al crecer": "Bix u tsola'al jump'éel meyaj utia'al ma' u p'áatal k'aasil ken nojochak",
@@ -2583,13 +2567,7 @@
       "Explora": "Kaxant",
       "Canales": "Beelo'ob",
       "Cansahcab, Yucatán: © 2026 pabljs.dev · TS'ÍIBKO. Todos los derechos reservados.": "Cansahcab, Yucatán: © 2026 pabljs.dev · TS'ÍIBKO. Tuláakal páajtalil kananta'an.",
-      "↑ Volver arriba": "↑ Suut ka'anal",
-      "Fotografía a Color": "Oochel yéetel boonil",
-      "Luz cálida que revela matices, entorno y atmósfera.": "Sáasil chokoj ku ye'esik boonilo'ob yéetel kúuchil.",
-      "VIP · Blanco y Negro": "VIP · Boox yéetel Sak",
-      "Luz fría de alto contraste y piezas master.": "Sáasil síis yéetel nojoch oochelo'ob.",
-      "Acceso VIP": "Ookel VIP",
-      "Selección exclusiva desbloqueada por la lámpara.": "Yéeybil oochelo'ob je'ek'aba'an tumen le sáasil nu'ukulo'."
+      "↑ Volver arriba": "↑ Suut ka'anal"
     };
 
     const enToEs = Object.entries(fullEsToEn).reduce((acc, [esVal, enVal]) => {
@@ -2608,7 +2586,6 @@
       }
       return null;
     }
-
 
     const isolatedSections = ["sobre-mi", "proyectos", "recursos", "bitacora"];
     function activateIsolatedSection(sectionId) {
@@ -2700,7 +2677,8 @@
       const code = id === "langEs" ? "es" : (id === "langEn" ? "en" : "yua");
       if (btn) btn.addEventListener("click", () => setLanguage(code));
     });
-const tabCore = document.getElementById("tabCore");
+
+    const tabCore = document.getElementById("tabCore");
     const tabArg = document.getElementById("tabArg");
     const tabVisual = document.getElementById("tabVisual");
     const codeBlock = document.getElementById("codeBlock");
@@ -2779,30 +2757,6 @@ const tabCore = document.getElementById("tabCore");
         askAnswer.textContent = btn.dataset.answer;
       });
     });
-
-
-
-</script>
-
-<script id="exclusive-view-nav">
-document.addEventListener("click", (e) => {
-  const target = e.target.closest("[data-view]");
-  if (!target) return;
-  const view = target.getAttribute("data-view");
-  if (!view) return;
-  const panels = document.querySelectorAll(".view-panel");
-  if (!panels.length) return;
-  panels.forEach((panel) => {
-    panel.classList.toggle("active", panel.id === "view-" + view);
-  });
-  document.querySelectorAll("[data-view]").forEach((btn) => {
-    if (btn.classList.contains("nav-btn")) {
-      btn.classList.toggle("active", btn.getAttribute("data-view") === view);
-    }
-  });
-  window.scrollTo({ top: 0, behavior: "instant" });
-});
-</script>
-
+  </script>
 </body>
 </html>
